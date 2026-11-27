@@ -1,0 +1,65 @@
+{
+  "passed": 8,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Day view is the core writing screen",
+      "name": "day-view-persists-entry",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Rendered current-year Day view; edited time 09:30, note tscheck-day-focus, and cat_1 done state; navigated Month then Day and verified all values remained visible."
+    },
+    {
+      "criterion": "Month and Year navigation work",
+      "name": "month-year-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Month calendar rendered; Year title matched browser current year; accessible current-month card opened Month view."
+    },
+    {
+      "criterion": "Week view works",
+      "name": "week-view-opens-day",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Week table rendered with seven day headings and three free-tier category rows; clicking a week cell opened Day view."
+    },
+    {
+      "criterion": "Habit tracker is computed",
+      "name": "habit-tracker-computes-done",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Completed cat_1 on today in Day view after local unlock; corresponding current-day habit cell had habit-cell-filled class."
+    },
+    {
+      "criterion": "Settings manage categories and preferences",
+      "name": "settings-categories-preferences-theme",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Changed week start to Sunday, renamed and reordered cat_1, completed local unlock, and verified dark theme applied to html."
+    },
+    {
+      "criterion": "Free tier is enforced",
+      "name": "free-tier-gates-pro-features",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Free Day view showed three category cards and free banner; Habits showed upgrade panel; Settings showed PRO theme label and category lock."
+    },
+    {
+      "criterion": "Local persistence and PWA shell",
+      "name": "pwa-shell-persistence",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Day view reported IndexedDB storage; manifest link resolved to /manifest.json with successful response; serviceWorker readiness resolved; reload returned to Day view."
+    },
+    {
+      "criterion": "Unlock flow works",
+      "name": "unlock-flow-license-key",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Checkout preview opened; Complete demo unlock produced PRO badge, locally formatted DP-PRO license key, Add category control, and Habit grid. Stripe/payment flow is MOCKED by design."
+    }
+  ]
+}

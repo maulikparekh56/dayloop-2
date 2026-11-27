@@ -1,0 +1,250 @@
+{
+  "project_name": "Daily Planner PWA",
+  "app_type": "mobile_web_app / productivity_dashboard",
+  "identity_and_theme": {
+    "archetype": "Architectural Warm Slate & Botanical Precision (Hybrid Archetype 1 + Swiss Tactile)",
+    "concept": "A tactile, distraction-free daily companion engineered with high-density grid precision, analog warm paper aesthetics, and instant local-first execution via IndexedDB.",
+    "emotional_tone": "Calm, disciplined, precise, tactile, and highly responsive.",
+    "theme_modes": {
+      "light": {
+        "background": "#F7F5F0",
+        "surface": "#FFFFFF",
+        "surface_muted": "#EFECE6",
+        "border": "#E2DDD3",
+        "text_primary": "#1C1917",
+        "text_secondary": "#57534E",
+        "accent_primary": "#D97706",
+        "accent_primary_hover": "#B45309",
+        "accent_secondary": "#059669",
+        "category_colors": {
+          "routine": "#3B82F6",
+          "professional": "#6366F1",
+          "trading": "#059669",
+          "exercise": "#D97706",
+          "miscellaneous": "#8B5CF6",
+          "custom_slot6": "#EC4899"
+        }
+      },
+      "dark": {
+        "background": "#121110",
+        "surface": "#1E1C1A",
+        "surface_muted": "#292623",
+        "border": "#34302C",
+        "text_primary": "#F5F5F4",
+        "text_secondary": "#A8A29E",
+        "accent_primary": "#F59E0B",
+        "accent_primary_hover": "#D97706",
+        "accent_secondary": "#10B981",
+        "category_colors": {
+          "routine": "#60A5FA",
+          "professional": "#818CF8",
+          "trading": "#34D399",
+          "exercise": "#FBBF24",
+          "miscellaneous": "#A78BFA",
+          "custom_slot6": "#F472B6"
+        }
+      }
+    }
+  },
+  "typography": {
+    "font_families": {
+      "heading": "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif",
+      "body": "'Plus Jakarta Sans', system-ui, sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "font_sources": "Import Google Fonts: Outfit (500, 600, 700), Plus Jakarta Sans (400, 500, 600), JetBrains Mono (400, 600)",
+    "forbidden_fonts": ["Inter for headings", "Space Grotesk"],
+    "scale": {
+      "h1_hero": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight",
+      "h2_section": "text-xl sm:text-2xl lg:text-3xl font-semibold tracking-tight",
+      "h3_card": "text-lg sm:text-xl font-medium tracking-tight",
+      "body_base": "text-sm sm:text-base leading-relaxed",
+      "label_micro": "text-xs font-mono uppercase tracking-widest text-secondary"
+    }
+  },
+  "layout_and_navigation": {
+    "structure": "Responsive Hybrid: Left Sidebar on Desktop (lg:w-64 fixed), Floating Crystal Bottom Bar on Mobile (fixed bottom-4 z-40).",
+    "mobile_first": true,
+    "header_bar": "Sticky blurred header with date navigation controls, search/quick jump, theme toggle, PWA install prompt status, and PRO badge.",
+    "container_padding": "px-4 py-6 sm:px-8 sm:py-10 max-w-7xl mx-auto space-y-8"
+  },
+  "data_model_and_indexeddb": {
+    "db_name": "DailyPlannerDB",
+    "db_version": 1,
+    "object_stores": {
+      "categories": {
+        "keyPath": "id",
+        "initial_data": [
+          { "id": "cat_1", "label": "Routine Work", "order": 1, "color": "#3B82F6" },
+          { "id": "cat_2", "label": "Professional Work", "order": 2, "color": "#6366F1" },
+          { "id": "cat_3", "label": "Trading", "order": 3, "color": "#059669" },
+          { "id": "cat_4", "label": "Exercise", "order": 4, "color": "#D97706" },
+          { "id": "cat_5", "label": "Miscellaneous", "order": 5, "color": "#8B5CF6" }
+        ]
+      },
+      "entries": {
+        "keyPath": "date",
+        "indexes": ["date"]
+      },
+      "settings": {
+        "keyPath": "key",
+        "initial_data": [
+          { "key": "weekStartDay", "value": "Monday" },
+          { "key": "theme", "value": "system" },
+          { "key": "isUnlocked", "value": false },
+          { "key": "licenseKey", "value": "" }
+        ]
+      }
+    }
+  },
+  "screens": {
+    "day_view": {
+      "route": "/day/:date?",
+      "purpose": "Core daily journal and item checkoff",
+      "features": [
+        "Header with date picker, quick 'Today' jump button, previous/next day arrows.",
+        "Optional Time field input for daily focus timestamping.",
+        "Category Cards (reorderable via up/down controls or drag), showing category color indicator badge, label pencil edit inline button.",
+        "Note input text area with auto-save to IndexedDB on keyup/blur.",
+        "Interactive custom Checkbox with smooth Framer Motion completion animation and struck-through text transition.",
+        "Free tier limitation banner notice if user attempts to edit categories 4-6 or past/future months."
+      ]
+    },
+    "month_view": {
+      "route": "/month/:yearMonth?",
+      "purpose": "Calendar grid overview of monthly progress",
+      "features": [
+        "Interactive 7x5 or 7x6 calendar grid auto-adjusted for week start day (Sunday or Monday).",
+        "Days with entries feature visual dot indicators representing completion status (e.g. green filled dot if all done, yellow if partial).",
+        "Today highlight ring and active selected day marker.",
+        "Clicking any day transitions directly into that day's Day View.",
+        "'Today' jump button and Month selector controls."
+      ]
+    },
+    "year_view": {
+      "route": "/year/:year?",
+      "purpose": "12-month high-level overview of the current real-world year",
+      "features": [
+        "12-month grid layout showing mini calendar grids for each month of the browser's current year.",
+        "Clicking any month card navigates to that Month View.",
+        "Highlights the current month and today's day box within the grid.",
+        "Gated access overlay for non-current months in Free Tier with upgrade prompt."
+      ]
+    },
+    "week_view": {
+      "route": "/week/:yearWeek?",
+      "purpose": "Weekly matrix planner",
+      "features": [
+        "Table layout: Categories as rows, 7 days of current week as columns.",
+        "Cell content displays completed items summary or note preview.",
+        "Clicking any cell jumps directly to that day's entry in Day View.",
+        "Header displaying week date range and week switcher."
+      ]
+    },
+    "habit_tracker": {
+      "route": "/habits/:yearMonth?",
+      "purpose": "Auto-computed monthly habit heatmap matrix",
+      "features": [
+        "Grid layout: Rows = Active Categories, Columns = Days 1 to 28/30/31 of selected month.",
+        "Cells automatically computed from entries data ('done' == true).",
+        "GitHub-style intensity shading or crisp tactile filled check icons.",
+        "Monthly completion percentage and streak counter per category.",
+        "Locked overlay modal for Free Tier users with instant Stripe unlock simulation CTA."
+      ]
+    },
+    "settings": {
+      "route": "/settings",
+      "purpose": "Configuration, category management, theme & unlock state",
+      "features": [
+        "Category Management: Add, rename, reorder, change colors, delete categories (max 6 total).",
+        "Week Start Day toggle: Sunday or Monday.",
+        "Theme Switcher: Light / Dark / System.",
+        "License & Monetization section: Shows Free Tier status or Unlocked PRO status with License Key input and Stripe Checkout trigger.",
+        "Database maintenance: Export IndexedDB JSON, Import backup JSON, Clear local data."
+      ]
+    }
+  },
+  "free_tier_and_monetization": {
+    "price": "$19.00 One-Time Lifetime Access",
+    "free_tier_rules": {
+      "allowed_months": "Only current calendar month accessible.",
+      "allowed_categories": "Only first 3 categories active (max 3 default/custom categories).",
+      "habit_tracker": "Locked / Read-only preview with paywall CTA."
+    },
+    "unlock_mechanism": {
+      "storage": "Stored in IndexedDB 'settings' store under key 'isUnlocked' = true and 'licenseKey'.",
+      "stripe_checkout_modal": "Simulated Stripe Checkout dialog with real credit card form UI, summary price tag, instant key generation, and immediate local unlock callback."
+    }
+  },
+  "pwa_and_offline_spec": {
+    "manifest": {
+      "name": "Daily Planner - Offline Productivity",
+      "short_name": "Planner",
+      "start_url": "/",
+      "display": "standalone",
+      "background_color": "#121110",
+      "theme_color": "#D97706",
+      "icons": [
+        { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png" },
+        { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png" }
+      ]
+    },
+    "service_worker": "Service worker caching static assets, offline fallback banner, and automatic background sync notification."
+  },
+  "image_urls": [
+    {
+      "url": "https://images.unsplash.com/photo-1758640920659-0bb864175983?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHw0fHxtaW5pbWFsaXN0JTIwcGxhbm5lciUyMGpvdXJuYWwlMjBwcm9kdWN0aXZpdHklMjB3b3Jrc3BhY2V8ZW58MHx8fHwxNzg5NDk3MTMwfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Minimalist desk workspace with notebook and laptop",
+      "category": "hero_banner"
+    },
+    {
+      "url": "https://images.unsplash.com/photo-1551042710-de601b4dcdc3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwxfHxtaW5pbWFsaXN0JTIwcGxhbm5lciUyMGpvdXJuYWwlMjBwcm9kdWN0aXZpdHklMjB3b3Jrc3BhY2V8ZW58MHx8fHwxNzg5NDk3MTMwfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Opened spiral paper planner journal",
+      "category": "feature_card"
+    }
+  ],
+  "data_testid_convention": {
+    "rule": "Every interactive element MUST include a descriptive kebab-case data-testid attribute.",
+    "examples": [
+      "data-testid=\"nav-day-view-link\"",
+      "data-testid=\"nav-month-view-link\"",
+      "data-testid=\"nav-year-view-link\"",
+      "data-testid=\"nav-week-view-link\"",
+      "data-testid=\"nav-habit-tracker-link\"",
+      "data-testid=\"nav-settings-link\"",
+      "data-testid=\"today-button\"",
+      "data-testid=\"prev-date-button\"",
+      "data-testid=\"next-date-button\"",
+      "data-testid=\"day-time-input\"",
+      "data-testid=\"category-card-{categoryId}\"",
+      "data-testid=\"category-note-input-{categoryId}\"",
+      "data-testid=\"category-done-checkbox-{categoryId}\"",
+      "data-testid=\"category-edit-pencil-{categoryId}\"",
+      "data-testid=\"stripe-unlock-button\"",
+      "data-testid=\"stripe-checkout-submit-button\"",
+      "data-testid=\"theme-toggle-button\"",
+      "data-testid=\"week-start-select\""
+    ]
+  },
+  "instructions_to_main_agent": [
+    "1. Initialize IndexedDB database helper ('idb' wrapper or custom Promise-based wrapper around window.indexedDB) inside 'src/services/db.js'. Ensure auto-seeding of default 5 categories on initial launch.",
+    "2. Implement a global React Context or Zustand store ('src/context/PlannerContext.jsx') providing reactive access to entries, categories, settings, current selected date, theme state, and PRO unlock status.",
+    "3. Set up React Router with routes: / (Day view), /month, /year, /week, /habits, /settings.",
+    "4. Ensure Day View allows notes auto-saving with debounce, category reordering, category label editing, time entry editing, and clear done toggle checkboxes.",
+    "5. Build Month and Year Views with real-world dynamic date calculations using JavaScript Date or date-fns. Do not hardcode any specific year.",
+    "6. Build Habit Tracker matrix grid computed directly from entries in IndexedDB.",
+    "7. Implement Free Tier gating logic: enforce 3 category limit and current month restriction unless 'isUnlocked' is true. Provide seamless single-click Stripe Checkout modal simulation with instant unlock state persistence.",
+    "8. Implement PWA manifest.json and register a service worker in 'public/sw.js' with offline readiness banner.",
+    "9. Add data-testid to all interactive components as outlined in the convention.",
+    "10. Verify both Light and Dark mode styles with high-contrast accessibility standards."
+  ],
+  "UNIVERSAL GUIDELINES FOR MAIN AGENT": [
+    "Avoid default AI aesthetics. Use high-density grids, tactile borders, clear typography scales, and rich micro-interactions.",
+    "Never center text universally; align left for readable notes and structured content.",
+    "Do not use generic solid transparent header backgrounds. Use glassmorphism or solid surfaces with proper borders.",
+    "Ensure all buttons have distinct hover, focus, and active visual states with smooth transitions.",
+    "Ensure total offline local-first stability via IndexedDB without external server dependencies."
+  ]
+},
+  path: "/app/design_guidelines.json"
+}

@@ -1,0 +1,195 @@
+{
+  "passed": 23,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {
+      "item": "Two stale checks tested OPPOSITE legacy PRO-gating behavior and were deleted/retired (free-tier-gates-pro-features, unlock-flow-license-key) because the app now correctly ships with no license/upgrade/checkout UI at all, replaced by the new all-features-unlocked-no-pro-ui check.",
+      "severity": "info"
+    },
+    {
+      "item": "week-view-opens-day previously hard-asserted exactly 3 category rows (a stale free-tier cap); updated to assert against the actual stored category count so it reflects the new 'Week shows all categories' requirement and won't regress if seed category count changes.",
+      "severity": "info"
+    },
+    {
+      "item": "goal-image-attachments-persist-offline depended on four /tmp/tscheck-goal-image-*.jpg fixture files that do not survive an environment restart; the check now generates its own valid JPEG fixtures at runtime (self-contained, no external state).",
+      "severity": "info"
+    },
+    {
+      "item": "offline-storage-regression-integrity referenced a stale IndexedDB name ('planner-db'); corrected to the actual DB name ('DailyPlannerDB') used by the app -- store count of 6 confirmed.",
+      "severity": "info"
+    }
+  ],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Critical cold-build CSS failure is resolved",
+      "name": "offline-storage-regression-integrity",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Forced a true cold restart (sudo supervisorctl restart frontend); curl http://localhost:3000/src/index.css -> 200 (was 500 'Cannot apply unknown utility class group' in iteration_3). Source confirmed src/index.css line 229 now uses group-hover:scale-105 as a variant, not a bare @apply group. Check re-run post-restart: day-view renders, IndexedDB 'DailyPlannerDB' has exactly 6 stores (categories, entries, goalEntries, goalSections, settings, tasks), full mobile nav walk (day/week/month/year/short-term/long-term/settings) succeeded with no overlay. Also independently verified on the public preview URL (https://daily-journal-pwa.preview.emergentagent.com) via screenshot: day-view renders cleanly, no upgrade/checkout/license text."
+    },
+    {
+      "criterion": "All planner features are permanently unlocked",
+      "name": "all-features-unlocked-no-pro-ui",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Day view renders all stored categories with no free-tier banner; navigated Day to an arbitrary future date (2031-01-15) successfully; Week view showed all category rows with no upgrade text; Month and Year views rendered with no PRO/upgrade copy; Habits rendered habit-grid-card and habit-grid fully; Settings screen asserted zero elements matching [data-testid*=stripe], [data-testid*=license], [data-testid*=upgrade] and no 'license'/'upgrade'/'checkout' text anywhere on Day/Settings. 6 screenshots captured."
+    },
+    {
+      "criterion": "Themes and palettes update real CSS variables",
+      "name": "theme-palette-matrix-stable",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Looped all 6 combinations (amber/indigo/forest x light/dark). Extended the existing check to assert getComputedStyle(documentElement).getPropertyValue('--primary') against the exact expected hex per palette/mode (e.g. indigo light=#4f46e5, forest dark=#34d399, amber dark=#f59e0b) -- all matched exactly, resolving the iteration_3 follow-up flag that --primary never changed under the broken compile. aria-pressed selection state and dataset.palette persisted across full reloads; Day/Goals/Settings rendered without errors for every combination (18 screenshots)."
+    },
+    {
+      "criterion": "Goal-section import limits are enforced",
+      "name": "backup-import-merge-and-replace",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged existing check: both Add & Merge and Replace import flows finished within the 5-10 Short-Term / 3-5 Long-Term section bounds; verified post-import section counts and that both legacy and imported sections coexist after merge, and the snapshot fully swaps after replace. 4 screenshots."
+    },
+    {
+      "criterion": "PWA update delivery is safe",
+      "name": "pwa-update-delivery-safe",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "New check: confirmed navigator.serviceWorker active/installing worker scriptURL matches /\\?build=/ (build id present, sourced from main.tsx's `sw.js?build=${moduleSource}` registration); fetched /sw.js source and confirmed it implements fetch(request)-first-then-cache (network-first) with caches.match fallback, and activate-time cleanup of any cache key starting with 'daily-planner-' other than the current build's cache. After priming via a normal reload, forced page.context().setOffline(true) + reload: day-view still rendered fully from cache (screenshot captured); restored online after."
+    },
+    {
+      "criterion": "Month time-only completion indicator is correct",
+      "name": "month-time-only-indicator-correct",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "New check: set only a focus time (no notes/done) on 2031-03-05 and verified its calendar-entry-dot carries text-amber-500 (not emerald) in Month view; set every category note+done on 2031-03-06 and verified its dot carries text-emerald-500 (not amber). Matches Month.tsx logic where relevantItems excludes bare time-only entries from the allDone computation."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "day-data-persists-mobile",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Mobile viewport: filled day-time-input, category note, toggled done checkbox; survived nav-away/back and a full reload (time/note/aria-checked all intact)."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "goal-timestamps-edit-metadata",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created a short-term goal entry (Created-* badge, no Edited-* yet); edited the note (Edited-* badge appeared with later timestamp, Created-* unchanged); both verbatim after full reload."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "goal-image-attachments-persist-offline",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Fixed to generate its own JPEG fixtures at runtime (no /tmp dependency). Attached 3 images, 4th correctly rejected with long-term-image-error and count held at 3/3; saved entry rendered 3 data:image/ <img> tags; persisted after reload and after page.context().setOffline(true) + reload."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "short-term-goals-limits-persist",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Add cap reached at <=10 with add-button disappearing; rename survived full reload; deletions floor out at exactly 5 with delete controls removed."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "long-term-goals-limits-persist",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same pattern as Short-Term: cap at <=5, floor at exactly 3, rename persisted across reload."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "settings-categories-preferences-theme",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Removed the obsolete license-unlock step (stripe-unlock-button no longer exists by design). Week-start preference, category rename/reorder, and dark theme toggle all applied and verified without any license/checkout interaction."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "habit-tracker-computes-done",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Removed the obsolete license-unlock step. Marked a category done on Day; Habits grid cell for that category/day immediately showed habit-cell-filled with no unlock step required."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "day-view-persists-entry",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged existing check: day entry note/time persisted after reload."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "tasks-complete-and-delete",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: task completion toggle and deletion both verified."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "tasks-save-view-persist-filter",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: created task persisted, filter state verified."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "backup-export-includes-all-data",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: export snapshot contains all expected data sections."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "categories-replace-and-add",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: category replace/add flows work with no license gating; new category immediately available on Day view."
+    },
+    {
+      "criterion": "Existing local persistence remains intact",
+      "name": "pwa-shell-persistence",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: manifest link + service worker readiness + reload all verified."
+    },
+    {
+      "criterion": "No regression or stale gating remains",
+      "name": "week-month-year-consistent-mobile",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged (script already free of the Stripe-unlock flow it previously relied on became irrelevant since all features are unlocked by default now): Day note -> Month calendar-entry-dot -> Week cell with matching note -> Year view all rendered and navigated correctly."
+    },
+    {
+      "criterion": "No regression or stale gating remains",
+      "name": "week-view-opens-day",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Previously hard-coded to expect exactly 3 category rows (stale free-tier cap, now failing with 'Received: 5'). Updated assertion to the live stored-category count instead of a hard-coded 3; re-ran and passed with all 5 seeded categories shown in Week, consistent with the 'Week shows all categories' requirement. Clicking a week cell still opens the correct Day."
+    },
+    {
+      "criterion": "No regression or stale gating remains",
+      "name": "month-year-navigation",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: month/year navigation controls work with no gating."
+    },
+    {
+      "criterion": "No regression or stale gating remains",
+      "name": "core-planner-day-and-month-after-schema-upgrade",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: Day note persists across Month navigation and full reload after the v3 schema upgrade."
+    },
+    {
+      "criterion": "No regression or stale gating remains",
+      "name": "pwa-status-banner-reports-cleanly",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Re-ran unchanged: pwa-status-banner, connectivity and worker-status text settle to Online/Offline ready with no unexpected console errors (favicon/manifest/DevTools noise excluded by design)."
+    }
+  ],
+  "notes": "Retest of the iteration_3 critical regression plus a refreshed acceptance matrix (new spec: zero license/PRO UI, all features free, import caps, PWA build-id safety, Month time-only indicator). The critical cold-build CSS bug is CONFIRMED FIXED after a forced true cold restart of the frontend supervisor process (not just a warm dev-server reload) -- curl to /src/index.css now returns 200 both on localhost and the public preview URL, and the source no longer contains a bare `@apply group`. Two obsolete checks (free-tier-gates-pro-features, unlock-flow-license-key) tested the OLD paid-gating behavior that the new spec explicitly forbids; they were deleted and replaced with all-features-unlocked-no-pro-ui, which positively asserts the absence of any license/upgrade/checkout surface across Day, Week, Month, Year, Habits and Settings. Three other existing checks had baked-in references to the removed Stripe-unlock flow (settings-categories-preferences-theme, habit-tracker-computes-done) or a stale 3-category free-tier cap (week-view-opens-day) and were updated to match the new always-unlocked behavior; one check (goal-image-attachments-persist-offline) had external /tmp fixture files that had been lost between sessions and was made self-contained; one check (offline-storage-regression-integrity) referenced a stale IndexedDB database name and was corrected. No backend test files exist and none were needed -- every criterion in this matrix is client-local (IndexedDB) or presentation-only; the FastAPI backend was confirmed healthy via curl (http://localhost:8001/api/ -> 200) purely as an environment sanity check, not as evidence for any of these 8 criteria. All 23 check artifacts (8 criteria, several with multiple supporting checks under 'Existing local persistence' and 'No regression' since those two criteria are broad umbrellas already covered by many pre-existing named checks) now pass. One check was run against the public preview URL via an ad-hoc screenshot verification as required (cold-build + no-license-UI), in addition to its persisted localhost run."
+}

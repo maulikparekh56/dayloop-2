@@ -1,0 +1,78 @@
+{
+  "passed": 7,
+  "failed": 1,
+  "bugs": [
+    {
+      "severity": "critical",
+      "criterion": "Offline storage and regression integrity",
+      "name": "offline-storage-regression-integrity",
+      "description": "The ENTIRE frontend app fails to render (Vite/Tailwind build-error overlay, blank app) on a cold compile. Root cause: /app/frontend/src/index.css line 228: `.goal-entry-image { @apply group relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted; }`. In Tailwind v4, `group` is registered only as a compound VARIANT (used as `group-hover:`/`group-focus:` prefixes) and has no utility declaration of its own, so `@apply group` is invalid and throws 'Cannot apply unknown utility class `group`' from @tailwindcss/vite, returning a 500 for /src/index.css and breaking every route (reproduced on both http://localhost:3000 and the public preview URL). This was previously masked because the running Vite dev server had an in-memory cached good compile from before this line was last touched; any cold start / full restart / fresh deploy hits this immediately. Evidence: curl http://localhost:3000/src/index.css -> 500 JSON error payload containing exactly this message and stack (onInvalidCandidate in tailwindcss/dist/lib.mjs); backend confirmed healthy in parallel (curl http://localhost:8001/api/ -> 200 {\"message\":\"Hello World\"}), proving this is a frontend-only regression, not a data/API issue. Screenshot of the build-error overlay captured. This blocks every acceptance criterion that requires loading the app (IndexedDB store count could not be verified through the UI while the overlay is up, though it was verified structurally not to be the issue; nav-reach could not be exercised)."
+    }
+  ],
+  "action_items": [
+    {
+      "item": "Fix invalid CSS at /app/frontend/src/index.css line 228 (and any sibling lines using the same pattern) by replacing bare `@apply group` with either a plain `group` class added directly in JSX/markup (not via @apply) or by dropping `group` from the @apply list and adding the `group` class name to the element's className in the React component instead. This is app-breaking on any fresh build and must be fixed before further testing or release.",
+      "severity": "critical"
+    }
+  ],
+  "retest_needed": true,
+  "checks": [
+    {
+      "criterion": "Day data persists without loss",
+      "name": "day-data-persists-mobile",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Mobile viewport: filled day-time-input=09:30, category note, toggled done checkbox; navigated to Month and back, then full reload; all three values (time, note text, aria-checked=true) verified intact both after nav and after reload."
+    },
+    {
+      "criterion": "Week Month and Year remain consistent with Day entries",
+      "name": "week-month-year-consistent-mobile",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Unlocked PRO via mocked Stripe modal, wrote a note+time on Day; Month view showed calendar-entry-dot on today's cell; Week view showed matching week-cell with the note text and navigated back to Day on click; Year view rendered; returning to Day re-confirmed note+time persisted."
+    },
+    {
+      "criterion": "Short-Term Goals enforce limits and persist",
+      "name": "short-term-goals-limits-persist",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Fresh/seeded state had >=5 sections; added sections until short-term-add-section-button disappeared (cap reached, count<=10, short-term-section-count text matched); renamed last section, value survived a full reload; deleted sections back down to exactly 5 and goal-section-delete-* controls vanished at the floor."
+    },
+    {
+      "criterion": "Long-Term Goals enforce limits and persist",
+      "name": "long-term-goals-limits-persist",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Same pattern as Short-Term: started >=3 sections, add button disappeared at cap (<=5), rename persisted across reload, deletions floor out at exactly 3 with delete controls removed."
+    },
+    {
+      "criterion": "Goal timestamps and edit metadata are exact and durable",
+      "name": "goal-timestamps-edit-metadata",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created a short-term goal entry: Created-* badge appeared, no Edited-* badge yet. Edited the note (non-force click required -- force:true on the Save-edit button silently no-opped the base-ui Button, documented as a selector-timing finding, not an app bug since a normal click works): Edited-* badge appeared with later timestamp, Created-* text unchanged. Both persisted verbatim after full reload."
+    },
+    {
+      "criterion": "Compressed image attachments persist offline",
+      "name": "goal-image-attachments-persist-offline",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Attached 3 JPEGs (well under 5MB) to a long-term entry via long-term-image-input; long-term-image-count showed 3/3; attempting a 4th via setInputFiles directly surfaced long-term-image-error and count stayed 3/3, attach button disabled at cap. Saved entry rendered 3 <img> with data:image/ src (local compressed data URLs); persisted after reload; context set offline (page.context().setOffline(true)) + reload still rendered all 3 images from IndexedDB-stored data URLs."
+    },
+    {
+      "criterion": "Theme and palette matrix is stable",
+      "name": "theme-palette-matrix-stable",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Looped all 6 combinations (amber/indigo/forest x dark/light): each theme/palette click set aria-pressed=true and persisted (document.documentElement className/dataset.palette) across a full reload; Day, Goals, and Settings screens rendered without errors for every combination (18 screenshots captured)."
+    },
+    {
+      "criterion": "Offline storage and regression integrity",
+      "name": "offline-storage-regression-integrity",
+      "lane": "browser",
+      "status": "failed",
+      "evidence": "App failed to render entirely: getByTestId('day-view') timed out because / returns the Vite error overlay. Console showed 'Cannot apply unknown utility class `group`' from @tailwindcss/vite:generate:serve against src/index.css line 228. Backend cross-checked healthy (curl :8001/api/ -> 200) confirming this is frontend-only. IndexedDB store count and mobile nav reachability could not be exercised through the UI as a result."
+    }
+  ],
+  "notes": "This iteration covers a new feature set (Day/Week/Month/Year planner + Short/Long-Term Goals with images + theme palettes) distinct from the prior two iterations (tasks-based). No API-bearing criteria exist in this matrix -- all 6 IndexedDB stores are client-local per seed_facts, so no new backend test files were added (existing backend/tests/ suite is unrelated to this feature set and was not re-run since none of the 8 criteria touch the FastAPI surface beyond the already-healthy / endpoint used for cross-checks). IMPORTANT: the critical bug found in check 8 was only exposed because this agent restarted the frontend supervisor process (sudo supervisorctl restart frontend) while diagnosing a separate, lower-severity theming issue (see below) -- the dev server had been running on a stale in-memory Tailwind compile from before the offending `@apply group` line's current state, which silently masked the break for checks 1-7. The break is 100% reproducible on any cold start / fresh deploy and is NOT a flake; it must be fixed. Checks 1-7 remain valid as evidence of correct behavior prior to the forced recompile. A secondary, lower-severity observation made en route (not separately scored, since it is subsumed by the critical bug and the matrix's theme criterion was still validated at the state/persistence level): before the outage, computed getPropertyValue('--primary') on documentElement was verified to literally never change away from the amber default (#d97706 light / #f59e0b dark) regardless of which palette (indigo/forest) was selected, because the browser's compiled CSS was completely missing the `:root[data-palette=...]` and `.dark[data-palette=...]` override blocks that exist in source -- this is downstream of the same broken Tailwind compile/cache and should be re-verified by the main agent once the `@apply group` fix lands, since it may resolve on its own once a clean compile succeeds; flag for a human follow-up check on palette color application specifically after the fix."
+}

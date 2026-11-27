@@ -1,0 +1,59 @@
+{
+  "passed": 7,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "Short-term and long-term tasks are easy to save and view",
+      "name": "tasks-save-view-persist-filter",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created short-term and long-term tasks via Tasks form; new row appeared in list; survived page reload; All/Short-term/Long-term filter buttons correctly showed/hid rows by horizon."
+    },
+    {
+      "criterion": "Tasks can be completed and removed",
+      "name": "tasks-complete-and-delete",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created tscheck task, toggled its done checkbox producing task-row-done class (strikethrough + Complete badge), then clicked delete and confirmed the row was removed from the list (IndexedDB tasks store)."
+    },
+    {
+      "criterion": "Full backup export includes all local planner data",
+      "name": "backup-export-includes-all-data",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Clicked Export full backup, captured the downloaded file, parsed JSON and asserted format='daily-planner-backup', numeric version, exportedAt, non-empty categories[], plus entries/tasks/settings keys with settings.unlocked present (local license field)."
+    },
+    {
+      "criterion": "Backup import offers safe merge and replace choices",
+      "name": "backup-import-merge-and-replace",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Created marker task, imported a synthetic backup with Add & Merge -> marker task and backup task both present afterward. Imported a second synthetic backup with Replace everything -> only the replace backup's task remained; marker and first backup task were gone, confirming full snapshot swap."
+    },
+    {
+      "criterion": "Categories can be replaced or added",
+      "name": "categories-replace-and-add",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Replaced first category's label via Replace control, label updated in Settings and the renamed label appeared linked correctly on Day view (same category id). On free tier, Add new category control was correctly gated behind the 'Need more than 3 categories?' PRO upgrade panel."
+    },
+    {
+      "criterion": "PWA install/offline/update status is clear",
+      "name": "pwa-status-banner-reports-cleanly",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "pwa-status-banner visible with connectivity text (Online/Offline) and worker status progressing from 'Preparing offline mode' to 'Offline ready' within 20s; no unexpected console errors captured; install card correctly absent since beforeinstallprompt was not emitted in automated Chromium (per briefing spec_deviations)."
+    },
+    {
+      "criterion": "Core planner remains functional",
+      "name": "core-planner-day-and-month-after-schema-upgrade",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Edited a category note and toggled done on Day view, navigated to Month (month-view rendered) and back to Day - note value persisted; reloaded the page and note value still persisted, confirming IndexedDB v2 (categories/entries/settings/tasks stores) persistence."
+    }
+  ],
+  "notes": "Backend is intentionally spec-free for these criteria (app is fully local IndexedDB, no API-bearing behavior in this matrix), so no new backend test files were added this iteration. Prior iteration_1.json checks (day/month/week/habits/settings/free-tier/unlock) remain valid and were not re-run per retest discipline since this briefing introduced a new set of 7 criteria."
+}

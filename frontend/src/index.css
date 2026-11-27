@@ -1,0 +1,245 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/outfit";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: "Outfit Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-destructive: var(--destructive);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+}
+
+:root {
+  --background: #f7f5f0;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --card-foreground: #1c1917;
+  --primary: #d97706;
+  --primary-foreground: #fffaf0;
+  --secondary: #efece6;
+  --secondary-foreground: #292524;
+  --muted: #efece6;
+  --muted-foreground: #57534e;
+  --border: #e2ddd3;
+  --input: #d8d2c7;
+  --ring: #d97706;
+  --destructive: #b91c1c;
+}
+
+:root[data-palette="indigo"] {
+  --background: #f6f7fb;
+  --foreground: #171a2b;
+  --card: #ffffff;
+  --card-foreground: #171a2b;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef6;
+  --secondary-foreground: #24283d;
+  --muted: #eceef6;
+  --muted-foreground: #5d6478;
+  --border: #dfe2ed;
+  --input: #cfd4e3;
+  --ring: #4f46e5;
+}
+
+:root[data-palette="forest"] {
+  --background: #f3f7f4;
+  --foreground: #15231d;
+  --card: #ffffff;
+  --card-foreground: #15231d;
+  --primary: #167d5a;
+  --primary-foreground: #f4fff9;
+  --secondary: #e7efea;
+  --secondary-foreground: #20372d;
+  --muted: #e7efea;
+  --muted-foreground: #52685d;
+  --border: #d5e1da;
+  --input: #c3d4ca;
+  --ring: #167d5a;
+}
+
+.dark {
+  --background: #121110;
+  --foreground: #f5f5f4;
+  --card: #1e1c1a;
+  --card-foreground: #f5f5f4;
+  --primary: #f59e0b;
+  --primary-foreground: #241506;
+  --secondary: #292623;
+  --secondary-foreground: #f5f5f4;
+  --muted: #292623;
+  --muted-foreground: #a8a29e;
+  --border: #34302c;
+  --input: #4a433d;
+  --ring: #f59e0b;
+  --destructive: #f87171;
+}
+
+.dark[data-palette="indigo"] {
+  --background: #10121b;
+  --foreground: #f5f6ff;
+  --card: #181b28;
+  --card-foreground: #f5f6ff;
+  --primary: #818cf8;
+  --primary-foreground: #11132a;
+  --secondary: #222636;
+  --secondary-foreground: #f5f6ff;
+  --muted: #222636;
+  --muted-foreground: #aeb4ca;
+  --border: #303548;
+  --input: #42495f;
+  --ring: #818cf8;
+}
+
+.dark[data-palette="forest"] {
+  --background: #0e1612;
+  --foreground: #f1f8f4;
+  --card: #17231d;
+  --card-foreground: #f1f8f4;
+  --primary: #34d399;
+  --primary-foreground: #062519;
+  --secondary: #213129;
+  --secondary-foreground: #f1f8f4;
+  --muted: #213129;
+  --muted-foreground: #a8bdb2;
+  --border: #2e4338;
+  --input: #405b4d;
+  --ring: #34d399;
+}
+
+@layer base {
+  * { @apply border-border outline-ring/50; }
+  html { @apply font-sans; }
+  body { @apply min-w-[320px] bg-background text-foreground antialiased; }
+  button, a, input, textarea, select { transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease; }
+}
+
+@layer components {
+  .page-wrap { @apply mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-8 sm:py-10; }
+  .page-header { @apply flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between; }
+  .page-title { @apply mt-2 font-heading text-3xl font-semibold tracking-tight sm:text-4xl; }
+  .page-subtitle { @apply mt-2 max-w-xl text-sm leading-6 text-muted-foreground; }
+  .eyebrow { @apply font-mono text-[10px] uppercase tracking-[0.2em]; color: var(--primary); }
+  .field-label { @apply mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground; }
+  .field-input { @apply w-full rounded-xl border border-input bg-card px-3 py-2.5 text-sm outline-none focus:border-ring focus:ring-3 focus:ring-ring/15; }
+  .note-input { @apply min-h-28 w-full resize-y rounded-xl border border-transparent bg-muted/55 px-3 py-3 text-sm leading-6 outline-none placeholder:text-muted-foreground/70 focus:bg-card focus:ring-3 focus:ring-ring/10; }
+  .note-input:focus { border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+  .icon-button { @apply inline-flex size-7 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground; }
+  .status-dot { @apply size-2 rounded-full bg-emerald-500; }
+  .category-color { @apply size-2.5 shrink-0 rounded-full; }
+  .category-card { @apply border-transparent bg-card shadow-sm ring-1 ring-foreground/8 transition-transform hover:-translate-y-0.5 hover:shadow-md; }
+  .category-card-done { @apply ring-emerald-500/30; }
+  .calendar-grid { @apply grid grid-cols-7; }
+  .calendar-weekday { @apply px-2 py-2 text-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground; }
+  .calendar-day { @apply relative flex min-h-20 flex-col items-center rounded-xl border border-transparent p-2 text-sm sm:min-h-28 sm:items-start sm:p-3; }
+  .calendar-day:hover { border-color: color-mix(in srgb, var(--primary) 40%, transparent); background: color-mix(in srgb, var(--primary) 5%, transparent); }
+  .calendar-day-muted { @apply pointer-events-none opacity-25; }
+  .calendar-day-today { @apply font-semibold; border-color: color-mix(in srgb, var(--primary) 60%, transparent); background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .calendar-today-mark { @apply absolute bottom-2 left-1/2 -translate-x-1/2 font-mono text-[8px] tracking-widest text-primary sm:left-3 sm:translate-x-0; }
+  .year-month-card { @apply min-h-40 rounded-2xl border border-border bg-card p-5 text-left shadow-sm hover:-translate-y-1 hover:shadow-lg disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-sm; }
+  .year-month-card:hover { border-color: color-mix(in srgb, var(--primary) 50%, transparent); }
+  .year-month-current { border-color: color-mix(in srgb, var(--primary) 60%, transparent); background: color-mix(in srgb, var(--primary) 5%, transparent); }
+  .year-month-locked { @apply bg-muted/30 opacity-55; }
+  .mini-calendar { @apply mt-5 grid grid-cols-10 gap-1.5; }
+  .mini-calendar span { @apply size-1.5 rounded-full bg-border; }
+  .mini-calendar .mini-calendar-dot { background: var(--primary); }
+  .planner-table { @apply min-w-[760px] w-full border-collapse; }
+  .planner-table th, .planner-table td { @apply border-b border-r border-border px-3 py-3 text-left align-middle; }
+  .planner-table thead th { @apply bg-muted/50 font-mono text-[10px] uppercase tracking-widest text-muted-foreground; }
+  .planner-table thead th span { @apply mt-1 block font-sans text-xs font-medium tracking-normal text-foreground; }
+  .planner-table-label { @apply sticky left-0 z-10 min-w-36 bg-card; }
+  .planner-table-today { @apply text-primary; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .week-cell { @apply min-h-16 w-full rounded-lg p-2 text-left text-xs text-muted-foreground hover:text-foreground; }
+  .week-cell:hover, .habit-cell:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+  .habit-grid { @apply grid items-center gap-px overflow-hidden rounded-xl border border-border bg-border text-xs; }
+  .habit-grid > * { @apply flex min-h-9 items-center justify-center bg-card; }
+  .habit-label { @apply justify-start px-3 text-xs font-medium; }
+  .habit-day-number { @apply font-mono text-[9px] text-muted-foreground; }
+  .habit-cell { @apply flex min-h-7 min-w-7 items-center justify-center bg-card text-muted-foreground; }
+  .habit-cell-filled { @apply bg-emerald-500 text-white hover:bg-emerald-600; }
+  .settings-grid { @apply grid gap-5 lg:grid-cols-2; }
+  .settings-section { @apply rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-6; }
+  .settings-section-header { @apply flex items-start justify-between gap-4; }
+  .section-title { @apply mt-2 font-heading text-xl font-semibold; }
+  .section-copy { @apply max-w-xl text-sm leading-6 text-muted-foreground; }
+  .count-pill, .pro-badge { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-primary; background: color-mix(in srgb, var(--primary) 15%, transparent); }
+  .settings-row { @apply flex items-center gap-3 rounded-xl border border-transparent bg-muted/40 px-3 py-2.5 hover:border-border; }
+  .theme-option { @apply flex items-center justify-center gap-2 rounded-xl border border-border px-3 py-3 text-sm text-muted-foreground hover:bg-muted; }
+  .theme-option-active { @apply border-primary text-foreground; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .text-action-button { @apply inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-primary; }
+  .text-action-button:hover { background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .palette-option { @apply flex w-full items-center gap-3 rounded-xl border border-border p-3 text-sm hover:bg-muted/50; }
+  .palette-option-active { @apply border-primary; background: color-mix(in srgb, var(--primary) 8%, transparent); }
+  .palette-option strong { @apply block font-medium; }
+  .palette-option small { @apply mt-0.5 block text-xs text-muted-foreground; }
+  .palette-swatches { @apply flex overflow-hidden rounded-full border border-border; }
+  .palette-swatches > span { @apply size-5; }
+  .task-filter { @apply rounded-lg px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground; }
+  .task-filter-active { @apply bg-card text-foreground shadow-sm; }
+  .task-row { @apply flex items-center gap-3 rounded-xl border border-transparent bg-muted/35 px-3 py-3 hover:border-border hover:bg-muted/60; }
+  .task-row-done { @apply opacity-70; }
+  .task-horizon { @apply inline-flex items-center gap-1 rounded-full bg-blue-500/10 px-2 py-0.5 text-blue-700 dark:text-blue-300; }
+  .task-horizon-long { @apply bg-violet-500/10 text-violet-700 dark:text-violet-300; }
+  .modal-backdrop { @apply fixed inset-0 z-50 grid place-items-center bg-stone-950/60 p-4 backdrop-blur-sm; }
+  .modal-card { @apply relative w-full max-w-xl rounded-2xl border border-border bg-card p-6 shadow-2xl; }
+  .import-option { @apply flex cursor-pointer items-start gap-3 rounded-xl border border-border p-4 hover:bg-muted/50; }
+  .import-option-active { @apply border-primary; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .import-option input { @apply mt-1; accent-color: var(--primary); }
+  .import-option span { @apply flex flex-col gap-1 text-sm; }
+  .import-option small { @apply text-xs leading-5 text-muted-foreground; }
+  .goal-tabs-panel { @apply rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-5; }
+  .goal-tabs { @apply flex gap-2 overflow-x-auto pb-1; }
+  .goal-tab-shell { @apply flex shrink-0 items-center rounded-xl border border-border bg-muted/35 p-1; }
+  .goal-tab-shell-active { @apply border-primary; background: color-mix(in srgb, var(--primary) 10%, transparent); }
+  .goal-tab-button { @apply max-w-48 truncate rounded-lg px-3 py-2 text-xs font-medium text-muted-foreground; }
+  .goal-tab-shell-active .goal-tab-button { @apply text-foreground; }
+  .goal-tab-action { @apply grid size-7 place-items-center rounded-lg text-muted-foreground hover:bg-card hover:text-foreground; }
+  .goal-tab-input { @apply h-8 w-40 rounded-lg border border-input bg-card px-2 text-xs outline-none focus:border-ring; }
+  .goal-add-tab { @apply flex shrink-0 items-center gap-1.5 rounded-xl border border-dashed border-border px-3 py-2 text-xs font-medium text-muted-foreground hover:border-primary hover:text-primary; }
+  .goal-image-picker { @apply mt-2 flex w-full flex-col items-center justify-center rounded-xl border border-dashed border-border px-4 py-5 text-sm font-medium text-muted-foreground hover:border-primary hover:text-primary disabled:cursor-not-allowed disabled:opacity-50; }
+  .goal-image-picker > span { @apply mt-1 text-[10px] font-normal text-muted-foreground; }
+  .goal-image-preview { @apply relative aspect-square overflow-hidden rounded-xl border border-border bg-muted; }
+  .goal-image-preview img { @apply h-full w-full object-cover; }
+  .goal-image-preview button { @apply absolute right-1.5 top-1.5 grid size-6 place-items-center rounded-full bg-stone-950/70 text-white hover:bg-stone-950; }
+  .goal-empty-state { @apply mt-8 rounded-2xl border border-dashed border-border bg-muted/25 p-8 text-center; }
+  .goal-entry-card { @apply rounded-2xl border border-border bg-background/55 p-4 shadow-sm sm:p-5; }
+  .goal-entry-image { @apply relative aspect-[4/3] overflow-hidden rounded-xl border border-border bg-muted; }
+  .goal-entry-image img { @apply h-full w-full object-cover transition-transform duration-300 group-hover:scale-105; }
+  .goal-entry-image span { @apply absolute inset-x-0 bottom-0 truncate bg-stone-950/70 px-2 py-1 text-[10px] text-white; }
+  :focus-visible { @apply outline-none ring-3 ring-ring/40 ring-offset-2 ring-offset-background; }
+}
+
+html:not([data-palette="amber"]) [class~="text-amber-700"],
+html:not([data-palette="amber"]) [class~="text-amber-600"],
+html:not([data-palette="amber"]) [class~="text-amber-500"],
+html:not([data-palette="amber"]) [class~="text-amber-400"] { color: var(--primary) !important; }
+html:not([data-palette="amber"]) [class~="bg-amber-500"] { background-color: var(--primary) !important; }
+html:not([data-palette="amber"]) [class~="bg-amber-500/5"] { background-color: color-mix(in srgb, var(--primary) 5%, transparent) !important; }
+html:not([data-palette="amber"]) [class~="bg-amber-500/10"] { background-color: color-mix(in srgb, var(--primary) 10%, transparent) !important; }
+html:not([data-palette="amber"]) [class~="bg-amber-500/15"] { background-color: color-mix(in srgb, var(--primary) 15%, transparent) !important; }
+html:not([data-palette="amber"]) [class~="border-amber-500/30"],
+html:not([data-palette="amber"]) [class~="border-amber-500/40"],
+html:not([data-palette="amber"]) [class~="border-amber-500/50"],
+html:not([data-palette="amber"]) [class~="border-amber-500/60"] { border-color: color-mix(in srgb, var(--primary) 45%, transparent) !important; }
